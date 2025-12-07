@@ -1,0 +1,169 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Read in the data
+URL = 'https://cf-courses-data.s3.us.cloud-object-storage.appdomain.cloud/IBMDeveloperSkillsNetwork-ST0151EN-SkillsNetwork/labs/teachingratings.csv'
+
+# Load the dataset
+df = pd.read_csv(URL)
+
+print("=" * 80)
+print("DESCRIPTIVE STATISTICS LAB - TEACHING RATINGS DATASET")
+print("=" * 80)
+
+# ============================================================================
+# 1. DISPLAY INFORMATION ABOUT THE DATASET
+# ============================================================================
+
+print("\n" + "=" * 80)
+print("1. STRUCTURE OF THE DATAFRAME")
+print("=" * 80)
+print("\nDataFrame Info:")
+print(df.info())
+
+print("\n" + "=" * 80)
+print("2. DESCRIBE THE DATASET")
+print("=" * 80)
+print("\nDescriptive Statistics:")
+print(df.describe())
+
+print("\n" + "=" * 80)
+print("3. NUMBER OF ROWS AND COLUMNS")
+print("=" * 80)
+print(f"\nDataset Shape: {df.shape}")
+print(f"Number of Rows: {df.shape[0]}")
+print(f"Number of Columns: {df.shape[1]}")
+
+print("\n" + "=" * 80)
+print("FIRST 10 ROWS OF THE DATASET")
+print("=" * 80)
+print(df.head(10))
+
+print("\n" + "=" * 80)
+print("DATASET CHARACTERISTICS")
+print("=" * 80)
+print("1. Does it have a date or time variable?")
+print("   Answer: No - it is not a time series dataset")
+print("\n2. Does it observe more than one teacher being rated?")
+print("   Answer: Yes - it is a cross-sectional dataset")
+print(f"   Number of unique professors: {df['prof'].nunique()}")
+
+# ============================================================================
+# FIND MEAN, MEDIAN, MINIMUM, AND MAXIMUM VALUES FOR STUDENTS
+# ============================================================================
+
+print("\n" + "=" * 80)
+print("STATISTICS FOR 'STUDENTS' VARIABLE")
+print("=" * 80)
+print(f"Mean:    {df['students'].mean():.2f}")
+print(f"Median:  {df['students'].median():.2f}")
+print(f"Minimum: {df['students'].min()}")
+print(f"Maximum: {df['students'].max()}")
+
+# ============================================================================
+# PRODUCE A DESCRIPTIVE STATISTICS TABLE
+# ============================================================================
+
+print("\n" + "=" * 80)
+print("COMPREHENSIVE DESCRIPTIVE STATISTICS TABLE")
+print("=" * 80)
+
+# Select only numeric columns for statistical calculations
+numeric_cols = df.select_dtypes(include=[np.number])
+
+# Create a more detailed descriptive statistics table
+desc_stats = numeric_cols.describe().T
+desc_stats['variance'] = numeric_cols.var()
+desc_stats['skewness'] = numeric_cols.skew()
+desc_stats['kurtosis'] = numeric_cols.kurtosis()
+
+print(desc_stats)
+
+# ============================================================================
+# CREATE HISTOGRAM OF THE BEAUTY VARIABLE
+# ============================================================================
+
+print("\n" + "=" * 80)
+print("HISTOGRAM OF BEAUTY VARIABLE")
+print("=" * 80)
+
+# Create figure with multiple subplots for comprehensive analysis
+fig, axes = plt.subplots(2, 2, figsize=(14, 10))
+fig.suptitle('Beauty Variable Distribution Analysis', fontsize=16, fontweight='bold')
+
+# Histogram with density curve
+axes[0, 0].hist(df['beauty'], bins=30, edgecolor='black', alpha=0.7, color='steelblue')
+axes[0, 0].axvline(df['beauty'].mean(), color='red', linestyle='--', linewidth=2, label=f'Mean: {df["beauty"].mean():.3f}')
+axes[0, 0].axvline(df['beauty'].median(), color='green', linestyle='--', linewidth=2, label=f'Median: {df["beauty"].median():.3f}')
+axes[0, 0].set_xlabel('Beauty Rating', fontsize=11)
+axes[0, 0].set_ylabel('Frequency', fontsize=11)
+axes[0, 0].set_title('Histogram of Beauty Ratings', fontsize=12, fontweight='bold')
+axes[0, 0].legend()
+axes[0, 0].grid(axis='y', alpha=0.3)
+
+# Box plot
+axes[0, 1].boxplot(df['beauty'], vert=True)
+axes[0, 1].set_ylabel('Beauty Rating', fontsize=11)
+axes[0, 1].set_title('Box Plot of Beauty Ratings', fontsize=12, fontweight='bold')
+axes[0, 1].grid(axis='y', alpha=0.3)
+
+# Density plot
+df['beauty'].plot(kind='density', ax=axes[1, 0], color='steelblue', linewidth=2)
+axes[1, 0].axvline(df['beauty'].mean(), color='red', linestyle='--', linewidth=2, label=f'Mean: {df["beauty"].mean():.3f}')
+axes[1, 0].set_xlabel('Beauty Rating', fontsize=11)
+axes[1, 0].set_ylabel('Density', fontsize=11)
+axes[1, 0].set_title('Density Plot of Beauty Ratings', fontsize=12, fontweight='bold')
+axes[1, 0].legend()
+axes[1, 0].grid(alpha=0.3)
+
+# Q-Q plot
+from scipy import stats
+stats.probplot(df['beauty'], dist="norm", plot=axes[1, 1])
+axes[1, 1].set_title('Q-Q Plot of Beauty Ratings', fontsize=12, fontweight='bold')
+axes[1, 1].grid(alpha=0.3)
+
+plt.tight_layout()
+plt.show()
+
+# ============================================================================
+# DETAILED ANALYSIS OF BEAUTY VARIABLE
+# ============================================================================
+
+print("\nDetailed Statistics for Beauty Variable:")
+print(f"Mean:     {df['beauty'].mean():.4f}")
+print(f"Median:   {df['beauty'].median():.4f}")
+print(f"Std Dev:  {df['beauty'].std():.4f}")
+print(f"Variance: {df['beauty'].var():.4f}")
+print(f"Skewness: {df['beauty'].skew():.4f}")
+print(f"Kurtosis: {df['beauty'].kurtosis():.4f}")
+print(f"Min:      {df['beauty'].min():.4f}")
+print(f"Max:      {df['beauty'].max():.4f}")
+print(f"Range:    {df['beauty'].max() - df['beauty'].min():.4f}")
+
+print("\n" + "=" * 80)
+print("COMMENTARY ON BEAUTY VARIABLE DISTRIBUTION")
+print("=" * 80)
+print("\nBased on the histogram and descriptive statistics:")
+print("\n1. CENTRAL TENDENCY:")
+print("   - The mean is approximately 0, which is expected since the data was standardized")
+print("   - The median is very close to the mean, suggesting relatively symmetric distribution")
+print("\n2. DISTRIBUTION SHAPE:")
+print("   - Most of the data is concentrated between -0.5 and 0.5")
+print("   - The distribution appears roughly bell-shaped and approximately normal")
+print("\n3. SKEWNESS:")
+print("   - The positive skewness value indicates a slight right skew")
+print("   - There are some outliers on the positive (right) side of the distribution")
+print("\n4. SPREAD:")
+print("   - The standard deviation shows moderate variability in beauty ratings")
+print("   - The data spans from negative to positive values, centered around zero")
+print("\n5. OUTLIERS:")
+print("   - There appear to be a few extreme values, particularly on the positive side")
+print("   - The box plot reveals these outliers clearly")
+print("\nOverall, the beauty variable follows an approximately normal distribution with")
+print("slight right skewness, which is typical for standardized rating scales.")
+
+print("\n" + "=" * 80)
+print("LAB COMPLETED SUCCESSFULLY!")
+print("=" * 80)
